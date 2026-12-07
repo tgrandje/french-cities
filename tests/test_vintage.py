@@ -4,6 +4,7 @@ Created on Mon Jul 10 08:45:15 2023
 """
 
 from unittest import TestCase
+import numpy as np
 import pandas as pd
 
 from french_cities.vintage import (
@@ -131,7 +132,7 @@ class test_set_vintage(TestCase):
             "C": "02564",
             "D": "75056",
             1: "59350",
-            2: None,
+            2: np.nan,
             3: "14654",
             4: "98901",
             5: "98901",

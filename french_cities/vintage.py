@@ -5,6 +5,7 @@ Created on Fri Jul  7 09:17:12 2023
 Module used to project a dataset into a known vintage, wether the original
 vintage is known or not.
 """
+
 from datetime import date, datetime
 import os
 from functools import partial
@@ -23,7 +24,6 @@ from french_cities import DIR_CACHE
 from french_cities.constants import THREADS
 from french_cities.utils import init_pynsee, silence_sirene_logs
 from french_cities.ultramarine_pseudo_cog import get_cities_and_ultramarines
-
 
 logger = logging.getLogger(__name__)
 
@@ -506,7 +506,10 @@ def set_vintage(
     an initial vintage set during this transition period (this should be rare
     enough).
 
-    In case of failure, the projected city code will be set to None.
+    In case of failure, the projected city code will be set to NaN. Note that
+    in previous versions of french-cities, pandas<3.0 returned None instead;
+    this is independant of french-cities and cannot be avoided:
+    https://pandas.pydata.org/docs/user_guide/migration.html#brief-introduction-to-the-new-default-string-dtype
 
     Parameters
     ----------
@@ -528,7 +531,6 @@ def set_vintage(
     -------
     >>> import pandas as pd
     >>> from french_cities import set_vintage
-
     >>> df = pd.DataFrame(
         [
             ["07180", "Fusion"],
@@ -547,6 +549,8 @@ def set_vintage(
     """
 
     init_pynsee()
+
+    df = df.copy()
 
     renamed = False
     if field in {"CODE, NEW_CODE"}:
@@ -613,7 +617,7 @@ def set_vintage(
 
     uniques = dict(uniques[[field, "PROJECTED"]].values)
 
-    df.loc[:, field] = df.loc[:, field].map(uniques)
+    df.loc[:, field] = df.loc[:, field].map(uniques).astype("string")
 
     if renamed:
         df = df.rename({field: field.lstrip("temp_")}, axis=1)
