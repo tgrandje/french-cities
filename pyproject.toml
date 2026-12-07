@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "french-cities"
-version = "1.4.0"
+version = "1.4.1"
 description = "Toolbox on french cities: set vintage, find departments, find cities..."
 authors = ["thomas.grandjean <thomas.grandjean@developpement-durable.gouv.fr>"]
 license = "GPL-3.0-or-later"
@@ -30,7 +30,7 @@ geopandas = "^1"
 rapidfuzz = "^3"
 pebble = "^5"
 tqdm = "^4"
-importlib-metadata = "^9"
+importlib-metadata = "^10"
 geopy = "^2"
 diskcache = "^5"
 platformdirs = "^4"
