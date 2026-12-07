@@ -5,6 +5,7 @@ Created on Thu Jul  6 11:38:34 2023
 Module used to recognize cities.
 
 """
+
 from datetime import date, timedelta
 from functools import lru_cache
 import hashlib
@@ -42,7 +43,6 @@ from french_cities.vintage import set_vintage
 from french_cities.departement_finder import find_departements
 from french_cities.utils import init_pynsee, silence_sirene_logs
 from french_cities.ultramarine_pseudo_cog import get_cities_and_ultramarines
-
 
 logger = logging.getLogger(__name__)
 
@@ -160,6 +160,7 @@ def _cleanup_results(
     # dups[["city_cleaned", "TITLE_SHORT", "score"]]
     ok = (
         dups[dups.score > 80]
+        .astype("string")
         .fillna("")
         .groupby(keys, as_index=False)[dups.columns.tolist()]
         .apply(lambda df: df[df["score"] == df["score"].max()])
@@ -374,11 +375,8 @@ def find_city(
         {field for test_cols, _ in to_test_ok for field in test_cols}
     )
 
-    init = pd.get_option("future.no_silent_downcasting")
-    pd.set_option("future.no_silent_downcasting", True)
     for f in components_kept:
         df[f] = df[f].replace("", np.nan)
-    pd.set_option("future.no_silent_downcasting", init)
 
     addresses = df.loc[:, components_kept + ["candidat_0"]].drop_duplicates()
 
@@ -447,7 +445,9 @@ def find_city(
             continue
 
         temp_addresses = addresses.loc[ix].drop(cols_candidates, axis=1)
-        temp_addresses = temp_addresses.drop_duplicates().fillna("")
+        temp_addresses = (
+            temp_addresses.drop_duplicates().astype("string").fillna("")
+        )
 
         def list_map(df, columns):
             # contatenation of multiple columns
@@ -467,7 +467,9 @@ def find_city(
         if "full" in set(addresses.columns):
             addresses = addresses.drop("full", axis=1)
         addresses = addresses.join(
-            list_map(addresses.fillna("").copy(), components).to_frame("full")
+            list_map(
+                addresses.astype("string").fillna("").copy(), components
+            ).to_frame("full")
         )
 
         results_api = _query_BAN_csv_geocoder(

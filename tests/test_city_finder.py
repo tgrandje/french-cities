@@ -2,6 +2,7 @@
 """
 Created on Tue Jul 11 09:20:26 2023
 """
+
 import os
 from unittest import TestCase
 from requests import Session
@@ -328,9 +329,9 @@ class test_find_city(TestCase):
             temp_add = addresses.copy()
 
             temp_add = temp_add.join(
-                list_map(addresses.fillna("").copy(), components).to_frame(
-                    "full"
-                )
+                list_map(
+                    addresses.astype("string").fillna("").copy(), components
+                ).to_frame("full")
             )
 
             _query_BAN_csv_geocoder(
